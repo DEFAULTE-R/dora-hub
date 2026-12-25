@@ -21,7 +21,11 @@ outputs:
   velocity:
     description: Robot base velocity [vx, vy, vz] from MuJoCo qvel, as float64.
 
-env: {}
+env:
+  HEADLESS:
+    type: string
+    default: "false"
+    description: Set to true or 1 to disable the passive viewer while continuing physics simulation.
 
 example: |
   nodes:

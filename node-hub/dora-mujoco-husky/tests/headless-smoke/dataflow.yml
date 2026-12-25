@@ -1,0 +1,16 @@
+nodes:
+  - id: source
+    path: source.py
+    outputs: [cmd_vel]
+  - id: mujoco_husky
+    path: dora-mujoco-husky
+    env:
+      HEADLESS: "true"
+    inputs:
+      cmd_vel: source/cmd_vel
+    outputs: [position, velocity]
+  - id: sink
+    path: sink.py
+    inputs:
+      position: mujoco_husky/position
+      velocity: mujoco_husky/velocity

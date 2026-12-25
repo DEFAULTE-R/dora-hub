@@ -5,6 +5,7 @@ It handles velocity commands and publishes position and velocity feedback.
 """
 
 import os
+from contextlib import nullcontext
 
 import mujoco
 import mujoco.viewer
@@ -33,7 +34,9 @@ def main():
         max_linear_velocity = 2.0   
         max_angular_velocity = 3.0  
         
-        with mujoco.viewer.launch_passive(model, data) as viewer:
+        headless = os.getenv("HEADLESS", "false").lower() in {"true", "1"}
+        viewer_context = nullcontext() if headless else mujoco.viewer.launch_passive(model, data)
+        with viewer_context as viewer:
             print("Simulation initialized successfully")
 
             for event in node:
@@ -58,7 +61,8 @@ def main():
                     
                     
                     mujoco.mj_step(model, data)
-                    viewer.sync()
+                    if viewer is not None:
+                        viewer.sync()
                     
                     # Send position and velocity data or any other form of feedback from mujoco
                     position = data.qpos[:3].tolist()
